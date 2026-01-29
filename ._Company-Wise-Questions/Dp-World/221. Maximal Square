@@ -1,0 +1,95 @@
+//NOTES
+class Solution {
+public:
+    int solveSpaceOptimized(vector<vector<char>> &matrix, int &maxi){
+        int n = matrix.size();
+        int m = matrix[0].size();
+
+        vector<int> curr(m+1, 0);
+        vector<int> next(m+1, 0);
+
+        for(int i=n-1; i>=0; i--){
+            for(int j=m-1; j>=0; j--){
+
+                int right = curr[j+1];
+                int diagonal = next[j+1];
+                int down = next[j];
+
+                if(matrix[i][j] == '1'){
+                    curr[j] = 1 + min(right, min(down, diagonal));
+                    maxi = max(maxi, curr[j]);    
+                }
+                else curr[j] = 0;
+            }
+            next = curr;
+        }
+        return 1; //return anything
+    }
+
+
+    int solveTab(vector<vector<char>> &matrix, int &maxi){
+        int n = matrix.size();
+        int m = matrix[0].size();
+
+        vector<vector<int>> dp(n+1, vector<int>(m+1, 0));
+
+        for(int i=n-1; i>=0; i--){
+            for(int j=m-1; j>=0; j--){
+
+                int right = dp[i][j+1];
+                int diagonal = dp[i+1][j+1];
+                int down = dp[i+1][j];
+
+                if(matrix[i][j] == '1'){
+                    dp[i][j] = 1 + min(right, min(down, diagonal));
+                    maxi = max(maxi, dp[i][j]);    
+                }
+                else dp[i][j] = 0;
+            }
+        }
+        return 1; //return anything
+    }
+
+    int solveMem(vector<vector<char>> &matrix, int i, int j, int n, int m, int &maxi, vector<vector<int>> &dp){
+
+        if(i >= n || j >= m) return 0;
+        if(dp[i][j] != -1) return dp[i][j];
+
+        //recursively find
+        int right = solveMem(matrix, i, j+1, n, m, maxi, dp);        //no of 1's to the right of this one
+        int diagonal = solveMem(matrix, i+1, j+1, n, m, maxi, dp);   //no of 1's in the diagonal
+        int down = solveMem(matrix, i+1, j, n, m, maxi, dp);         //no. of 1's below it
+
+        if(matrix[i][j] == '1'){
+            dp[i][j] = 1 + min(right, min(down, diagonal));          //have to take min cuz then only 1 ka sqare forms
+            maxi = max(maxi, dp[i][j]);                              //maxi is the biggest square we have till now
+            return dp[i][j];
+        }
+        else{
+            return dp[i][j] = 0;                                    //current element not 1 so no square
+        }
+    }
+
+    int maximalSquare(vector<vector<char>>& matrix) {
+        //  //Memoization Call
+        // int n = matrix.size();
+        // int m = matrix[0].size();
+        // int maxi = 0;
+        // vector<vector<int>> dp(n, vector<int>(m,-1));
+        // solveMem(matrix, 0, 0, n, m, maxi, dp);
+        // return maxi*maxi; //area
+
+
+        // //tabulation call
+        //     int maxi = 0;
+        //     solveTab(matrix, maxi);
+        //     return maxi*maxi;
+
+
+        //Space Optimized call
+            int maxi = 0;
+            solveSpaceOptimized(matrix, maxi);
+            return maxi*maxi;
+        
+    }
+};
